@@ -9,7 +9,7 @@ description = "Reviewed inference runtime for Alpha 3 selective-expert models"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
-authors = [{ name = "William McKeon" }]
+authors = [{ name = "William Mckeon" }]
 dependencies = [
     "torch>=2.4",
     "transformers>=4.45",

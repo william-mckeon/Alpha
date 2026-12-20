@@ -1,5 +1,7 @@
 # Alpha 3
 
+**Maintainer:** William Mckeon
+
 Alpha 3 is an experimental selective-expert language-model architecture built
 on the `HuggingFaceTB/SmolLM2-1.7B-Instruct` backbone. This repository contains
 the reviewed inference implementation, model documentation, aggregate evaluation
@@ -15,13 +17,13 @@ added expert, router, and depth-gate parameters.
 ## Loading a model package
 
 Alpha model repositories contain custom Transformers code. Review that code
-before opting in to `trust_remote_code`.
+before opting in to `trust_remote_code`. To load [Alpha 3.2.2](https://huggingface.co/Islanderintel/Alpha-3.2.2), set `HF_REPO_ID` to its Hugging Face repository ID (the `owner/model` part of the link).
 
 ```python
-import torch
+import os
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-model_id = "Islanderintel/Alpha-3.2.2"
+model_id = os.environ["HF_REPO_ID"]
 tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
 model = AutoModelForCausalLM.from_pretrained(
     model_id,
