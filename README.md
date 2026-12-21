@@ -2,17 +2,51 @@
 
 **Maintainer:** William Mckeon
 
-Alpha 3 is an experimental selective-expert language-model architecture built
-on the `HuggingFaceTB/SmolLM2-1.7B-Instruct` backbone. This repository contains
-the reviewed inference implementation, model documentation, aggregate evaluation
-results, and the checks used to keep public releases free of private research
-artifacts.
+Alpha 3 is an experimental **2.01B-parameter language model** built on
+`HuggingFaceTB/SmolLM2-1.7B-Instruct`. It explores selective expert routing
+within a small decoder. This repository shares the inference code, model cards,
+and evaluation results.
 
-The Alpha 3.2 architecture preserves the donor tokenizer, chat template, and
-8,192-token context configuration. Six feed-forward blocks contain two experts
-and token-local top-1 routing. The released Alpha 3.2 checkpoints contain
-2,013,403,142 parameters: 1,711,376,384 backbone parameters and 302,026,758
-added expert, router, and depth-gate parameters.
+## Architecture
+
+Alpha 3.2 keeps the donor tokenizer, chat template, and configured
+**8,192-token context**. The model has 24 decoder layers. In layers **4, 8, 12,
+16, 20, and 24**, the feed-forward block contains the original expert and a
+second expert initialized from a copy. A learned router sends each token to
+one of the two experts in each of those six layers. The other 18 layers use
+the donor feed-forward structure.
+
+The **2,013,403,142** total parameters include **1,711,376,384** in the
+donor backbone and **302,026,758** in the added experts, routers, and depth
+gates. The released loader runs at full depth. Its enabled depth gates record
+scores while every token still runs through its selected expert.
+
+Read the [model loader](arcus3/hf_model.py), [expert router](arcus3/routing.py),
+or [model provenance](MODEL_PROVENANCE.md) for implementation detail.
+
+## Benchmark results
+
+The comparison below uses the selected **Alpha 3.2.2 checkpoint at 20,000,230
+adaptation input tokens** and the **donor-derived zero-update control** under
+the same pinned evaluation protocol.
+
+| Benchmark | Zero-update control | Alpha 3.2.2 at 20M | Change (pp) |
+| --- | ---: | ---: | ---: |
+| ARC-Challenge | 40.27% | 42.41% | +2.14 |
+| HellaSwag | 65.59% | 66.21% | +0.62 |
+| MMLU-Pro | 18.29% | 18.68% | +0.39 |
+| PIQA | 74.76% | 74.32% | −0.44 |
+| GSM8K | 48.90% | 47.16% | −1.74 |
+| IFEval strict | 46.58% | 53.23% | +6.65 |
+| BBH | 32.61% | 32.53% | −0.08 |
+
+Strict IFEval showed the largest gain at **6.65 percentage points**.
+ARC-Challenge rose **2.14 points**, while GSM8K fell **1.74 points**.
+The checkpoints had different adaptation exposure, so this comparison cannot
+isolate the effect of expert routing. The benchmark used **2,048-token prompts**.
+
+See the [full evaluation](docs/RESULTS.md) for earlier checkpoints,
+developmental checks, and evaluation limits.
 
 ## Loading a model package
 
@@ -33,8 +67,7 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 ```
 
-Model availability and repository visibility are recorded in each model card.
-This source repository does not contain model weights.
+Loading the weights requires access to the model package.
 
 ## Public-source boundary
 
