@@ -3,11 +3,18 @@
 **Maintainer:** William Mckeon
 
 Alpha 3 is an experimental **2.01B-parameter language model** built on
-`HuggingFaceTB/SmolLM2-1.7B-Instruct`. It explores selective expert routing
-within a small decoder. This repository shares the inference code, model cards,
-and evaluation results.
+`HuggingFaceTB/SmolLM2-1.7B-Instruct`. It adapts Arcus's
+**Mixture-of-Depths-and-Experts (MoDE)** design to a donor backbone. This
+repository shares the inference code, model cards, and evaluation results.
 
 ## Architecture
+
+MoDE combines two routing decisions in selected feed-forward blocks.
+
+- **Mixture-of-Depths (MoD)** controls whether a token executes the block when
+  depth skipping is enabled.
+- **Mixture-of-Experts (MoE)** chooses which expert processes a token that
+  executes the block.
 
 Alpha 3.2 keeps the donor tokenizer, chat template, and configured
 **8,192-token context**. The model has 24 decoder layers. In layers **4, 8, 12,
@@ -18,17 +25,34 @@ the donor feed-forward structure.
 
 The **2,013,403,142** total parameters include **1,711,376,384** in the
 donor backbone and **302,026,758** in the added experts, routers, and depth
-gates. The released loader runs at full depth. Its enabled depth gates record
-scores while every token still runs through its selected expert.
+gates. **Alpha 3.2.2 runs at full depth (capacity 1.0).** Its depth gates
+record scores, and every token runs its selected expert in each modified block.
 
-Read the [model loader](arcus3/hf_model.py), [expert router](arcus3/routing.py),
-or [model provenance](MODEL_PROVENANCE.md) for implementation detail.
+The public runtime includes an experimental capacity mode derived from Baby
+Arcus. Its depth gate ranks token scores against earlier positions and limits
+the number of tokens that reach the expert router. The router then chooses one
+expert for each retained token. Attention still runs for every token.
+[Architecture and source map](docs/MODE_ARCHITECTURE.md)
+
+## Try MoDE on CPU
+
+Run the demonstration from the repository root with the project dependencies
+installed. It constructs a tiny Alpha model with synthetic weights on CPU.
+
+```console
+python scripts/demo_mode.py
+```
+
+The demo compares full depth with capacities 0.25, 0.50, 0.75, and 0.90. It
+reports executed and skipped feed-forward slots, counts for each expert, and
+the actual fraction of slots executed. These counts show how the routing
+works. The Alpha benchmark scores below come from full-depth evaluation.
 
 ## Benchmark results
 
 The comparison below uses the selected **Alpha 3.2.2 checkpoint at 20,000,230
 adaptation input tokens** and the **donor-derived zero-update control** under
-the same pinned evaluation protocol.
+the same pinned evaluation protocol. The Alpha checkpoint used full depth.
 
 | Benchmark | Zero-update control | Alpha 3.2.2 at 20M | Change (pp) |
 | --- | ---: | ---: | ---: |

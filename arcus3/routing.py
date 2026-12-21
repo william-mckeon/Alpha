@@ -24,13 +24,14 @@ class SelectiveExperts(nn.Module):
         self.last_counts = None
 
     def forward(self, hidden):
-        from .depth import ReducedDepthGate
+        from .depth import CapacityDepthGate, ReducedDepthGate
 
-        reduced = isinstance(getattr(self, "depth_gate", None), ReducedDepthGate)
+        gate = getattr(self, "depth_gate", None)
+        reduced = isinstance(gate, (CapacityDepthGate, ReducedDepthGate))
         if reduced:
-            execute = self.depth_gate.decisions(hidden).reshape(-1)
-        elif hasattr(self, "depth_gate"):
-            hidden = self.depth_gate(hidden)
+            execute = gate.decisions(hidden).reshape(-1)
+        elif gate is not None:
+            hidden = gate(hidden)
 
         shape = hidden.shape
         flat = hidden.reshape(-1, shape[-1])

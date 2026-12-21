@@ -18,6 +18,17 @@ parameters. It preserves the SmolLM2-1.7B-Instruct tokenizer, chat template,
 and configured 8,192-token context. The selected evaluated checkpoint has
 20,000,230 input-token exposures.
 
+This checkpoint uses the expert routing component of Arcus's
+**Mixture-of-Depths-and-Experts (MoDE)** design. Each token executes one
+expert in each of six modified feed-forward blocks. It runs at full depth
+(capacity 1.0), with depth gates recording scores and zero skipped
+feed-forward slots. See [model provenance](../MODEL_PROVENANCE.md).
+
+The GitHub runtime includes an opt-in capacity-based routing experiment. Its
+synthetic CPU demo illustrates the routing mechanics. The results on this card
+describe the full-depth checkpoint.
+[MoDE architecture guide](MODE_ARCHITECTURE.md)
+
 The checkpoint was initialized from SmolLM2-1.7B-Instruct and adapted using
 additional data. The additional dataset and preparation process are not
 released. This model does not claim to reproduce the donor's original training

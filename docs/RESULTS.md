@@ -4,6 +4,11 @@ These measurements use preserved protocols but unequal adaptation exposure.
 They describe the tested checkpoints only and are not a safety or deployment
 certification.
 
+The Alpha checkpoint measurements in both tables used full-depth execution.
+The capacity-based demo reports how many feed-forward slots execute on a tiny
+synthetic model. Its counts describe routing behavior for that fixture.
+[MoDE architecture guide](MODE_ARCHITECTURE.md)
+
 ## Developmental checks
 
 The language NLL cohort contains 309 target tokens. Each behavioral category

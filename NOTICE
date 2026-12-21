@@ -12,3 +12,7 @@ endorsed by or affiliated with Hugging Face.
 Transformers is an Apache-2.0 project by Hugging Face. PyTorch is distributed
 under its own BSD-style license. Preserve the license records supplied with
 those dependencies.
+
+The experimental capacity-based Mixture-of-Depths selector adapts the
+inference selection rule from Baby Arcus, derived from William Mckeon's
+BoeNet research.
